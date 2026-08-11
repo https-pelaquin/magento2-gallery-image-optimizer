@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!--
+/**
+ *  Copyright © Bruno Pelaquin. All rights reserved.
+ *
+ *  https://github.com/https-pelaquin
+ *  https://www.linkedin.com/in/bruno-pelaquin/
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="bp_gallery_image_optimizer_job"
+           resource="default"
+           engine="innodb"
+           comment="Pelaquin Gallery Image Optimizer Jobs">
+        <column xsi:type="int" name="job_id" unsigned="true" nullable="false" identity="true" comment="Job ID"/>
+        <column xsi:type="varchar" name="active_key" length="64" nullable="true" comment="Active Deduplication Key"/>
+        <column xsi:type="text" name="file_path" nullable="false" comment="Media Relative File Path"/>
+        <column xsi:type="varchar" name="content_hash" length="64" nullable="false" comment="SHA-256 Content Hash"/>
+        <column xsi:type="varchar" name="media_hash" length="40" nullable="false" comment="Media Gallery SHA-1 Hash"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="true" comment="Store ID"/>
+        <column xsi:type="varchar" name="provider_code" length="64" nullable="false" comment="Provider Code"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="Job Status"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0" comment="Attempts"/>
+        <column xsi:type="timestamp" name="next_attempt_at" on_update="false" nullable="true"
+                comment="Next Attempt At"/>
+        <column xsi:type="timestamp" name="locked_at" on_update="false" nullable="true" comment="Locked At"/>
+        <column xsi:type="varchar" name="lock_token" length="32" nullable="true" comment="Processing Lock Token"/>
+        <column xsi:type="text" name="resolved_path" nullable="true" comment="Resolved Media Relative File Path"/>
+        <column xsi:type="varchar" name="optimized_hash" length="64" nullable="true" comment="SHA-256 Optimized Content Hash"/>
+        <column xsi:type="varchar" name="last_error_category" length="32" nullable="true"
+                comment="Last Error Category"/>
+        <column xsi:type="text" name="last_error_message" nullable="true" comment="Last Error Message"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <column xsi:type="timestamp" name="completed_at" on_update="false" nullable="true" comment="Completed At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="job_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="BP_GALLERY_IMAGE_OPTIMIZER_JOB_ACTIVE_KEY">
+            <column name="active_key"/>
+        </constraint>
+        <index referenceId="BP_GALLERY_IMAGE_OPTIMIZER_JOB_STATUS_NEXT_ATTEMPT" indexType="btree">
+            <column name="status"/>
+            <column name="next_attempt_at"/>
+        </index>
+        <index referenceId="BP_GALLERY_IMAGE_OPTIMIZER_JOB_STATUS_COMPLETED_AT" indexType="btree">
+            <column name="status"/>
+            <column name="completed_at"/>
+        </index>
+        <index referenceId="BP_GALLERY_IMAGE_OPTIMIZER_JOB_STATUS_OPTIMIZED_HASH" indexType="btree">
+            <column name="status"/>
+            <column name="optimized_hash"/>
+        </index>
+    </table>
+</schema>

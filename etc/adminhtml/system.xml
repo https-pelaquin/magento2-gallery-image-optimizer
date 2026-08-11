@@ -1,0 +1,214 @@
+<?xml version="1.0"?>
+<!--
+/**
+ *  Copyright © Bruno Pelaquin. All rights reserved.
+ *
+ *  https://github.com/https-pelaquin
+ *  https://www.linkedin.com/in/bruno-pelaquin/
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="pelaquin" translate="label" sortOrder="950">
+            <label>Pelaquin</label>
+        </tab>
+        <section id="bp_gallery_image_optimizer"
+                 translate="label"
+                 type="text"
+                 sortOrder="950"
+                 showInDefault="1"
+                 showInWebsite="1"
+                 showInStore="1">
+            <label>Image Optimizer</label>
+            <tab>pelaquin</tab>
+            <resource>Pelaquin_GalleryImageOptimizer::config</resource>
+            <group id="general"
+                   translate="label"
+                   type="text"
+                   sortOrder="10"
+                   showInDefault="1"
+                   showInWebsite="1"
+                   showInStore="1">
+                <label>General Settings</label>
+                <field id="enabled"
+                       translate="label"
+                       type="select"
+                       sortOrder="10"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="provider"
+                       translate="label comment"
+                       type="select"
+                       sortOrder="20"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Provider</label>
+                    <comment>Select the service that will optimize uploaded images.</comment>
+                    <source_model>Pelaquin\GalleryImageOptimizer\Model\Config\Source\Provider</source_model>
+                    <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\ProviderCode</backend_model>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="timeout"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="30"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Background Timeout</label>
+                    <comment>Maximum time in seconds for an optimization executed in the background.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\Timeout</backend_model>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+            <group id="limits"
+                   translate="label"
+                   type="text"
+                   sortOrder="15"
+                   showInDefault="1"
+                   showInWebsite="1"
+                   showInStore="1">
+                <label>Safety Limits</label>
+                <field id="max_input_bytes"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="10"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Maximum Input Size (bytes)</label>
+                    <comment>Images larger than this value are not scheduled.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\PositiveInteger</backend_model>
+                </field>
+                <field id="max_output_bytes"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="20"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Maximum Optimized Size (bytes)</label>
+                    <comment>Responses larger than this value are rejected.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\PositiveInteger</backend_model>
+                </field>
+                <field id="max_pixels"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="30"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Maximum Pixels</label>
+                    <comment>Images above this total width times height are not scheduled.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\PositiveInteger</backend_model>
+                </field>
+            </group>
+            <group id="providers"
+                   translate="label"
+                   type="text"
+                   sortOrder="20"
+                   showInDefault="1"
+                   showInWebsite="1"
+                   showInStore="1">
+                <label>Providers</label>
+                <group id="tinify"
+                       translate="label"
+                       type="text"
+                       sortOrder="10"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1">
+                    <label>Tinify</label>
+                    <field id="api_key"
+                           translate="label comment"
+                           type="obscure"
+                           sortOrder="10"
+                           showInDefault="1"
+                           showInWebsite="1"
+                           showInStore="1"
+                           canRestore="1">
+                        <label>API Key</label>
+                        <comment>The API key is stored encrypted.</comment>
+                        <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                        <depends>
+                            <field id="bp_gallery_image_optimizer/general/enabled">1</field>
+                            <field id="bp_gallery_image_optimizer/general/provider">tinify</field>
+                        </depends>
+                    </field>
+                    <field id="monthly_limit"
+                           translate="label comment"
+                           type="text"
+                           sortOrder="20"
+                           showInDefault="1"
+                           showInWebsite="1"
+                           showInStore="1"
+                           canRestore="1">
+                        <label>Monthly Compression Limit</label>
+                        <comment>Use the limit of your Tinify plan. Set 0 to rely only on the limit reported by the API.</comment>
+                        <validate>required-entry validate-digits</validate>
+                        <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\NonNegativeInteger</backend_model>
+                        <depends>
+                            <field id="bp_gallery_image_optimizer/general/enabled">1</field>
+                            <field id="bp_gallery_image_optimizer/general/provider">tinify</field>
+                        </depends>
+                    </field>
+                </group>
+            </group>
+            <group id="queue"
+                   translate="label"
+                   type="text"
+                   sortOrder="30"
+                   showInDefault="1"
+                   showInWebsite="1"
+                   showInStore="1">
+                <label>Queue</label>
+                <field id="max_pending_jobs"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="10"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Maximum Pending Jobs</label>
+                    <comment>New uploads are not scheduled when the queue reaches this limit.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\PositiveInteger</backend_model>
+                </field>
+                <field id="retention_days"
+                       translate="label comment"
+                       type="text"
+                       sortOrder="20"
+                       showInDefault="1"
+                       showInWebsite="1"
+                       showInStore="1"
+                       canRestore="1">
+                    <label>Job Retention Days</label>
+                    <comment>Failed and discarded jobs older than this value are removed. Completed jobs are kept to prevent duplicate optimization.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <backend_model>Pelaquin\GalleryImageOptimizer\Model\Config\Backend\PositiveInteger</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

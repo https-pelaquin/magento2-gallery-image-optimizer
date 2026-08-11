@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!--
+/**
+ *  Copyright © Bruno Pelaquin. All rights reserved.
+ *
+ *  https://github.com/https-pelaquin
+ *  https://www.linkedin.com/in/bruno-pelaquin/
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <bp_gallery_image_optimizer>
+            <general>
+                <enabled>0</enabled>
+                <provider>tinify</provider>
+                <timeout>120</timeout>
+            </general>
+            <limits>
+                <max_input_bytes>52428800</max_input_bytes>
+                <max_output_bytes>62914560</max_output_bytes>
+                <max_pixels>100000000</max_pixels>
+            </limits>
+            <providers>
+                <tinify>
+                    <monthly_limit>0</monthly_limit>
+                </tinify>
+            </providers>
+            <queue>
+                <max_pending_jobs>500</max_pending_jobs>
+                <retention_days>30</retention_days>
+            </queue>
+        </bp_gallery_image_optimizer>
+    </default>
+</config>

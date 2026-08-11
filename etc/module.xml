@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+/**
+ *  Copyright © Bruno Pelaquin. All rights reserved.
+ *
+ *  https://github.com/https-pelaquin
+ *  https://www.linkedin.com/in/bruno-pelaquin/
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="Pelaquin_GalleryImageOptimizer">
+        <sequence>
+            <module name="Magento_AdminNotification"/>
+            <module name="Magento_Backend"/>
+            <module name="Magento_Catalog"/>
+            <module name="Magento_Config"/>
+            <module name="Magento_Cron"/>
+            <module name="Magento_MediaGalleryIntegration"/>
+            <module name="Magento_MediaGallerySynchronization"/>
+            <module name="Magento_MediaGallerySynchronizationApi"/>
+            <module name="Magento_MediaStorage"/>
+            <module name="Magento_RemoteStorage"/>
+            <module name="Magento_Store"/>
+        </sequence>
+    </module>
+</config>

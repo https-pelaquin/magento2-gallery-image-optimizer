@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!--
+/**
+ *  Copyright © Bruno Pelaquin. All rights reserved.
+ *
+ *  https://github.com/https-pelaquin
+ *  https://www.linkedin.com/in/bruno-pelaquin/
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Pelaquin\GalleryImageOptimizer\Api\ImageOptimizerInterface"
+                type="Pelaquin\GalleryImageOptimizer\Model\ImageOptimizer"/>
+    <preference for="Pelaquin\GalleryImageOptimizer\Api\OptimizationSchedulerInterface"
+                type="Pelaquin\GalleryImageOptimizer\Model\OptimizationScheduler"/>
+    <type name="Pelaquin\GalleryImageOptimizer\Model\Provider\Pool">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="tinify" xsi:type="object">Pelaquin\GalleryImageOptimizer\Model\Provider\Tinify</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="Pelaquin\GalleryImageOptimizer\Logger\Handler"
+                 type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">var/log/image_optimizer.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Pelaquin\GalleryImageOptimizer\Logger"
+                 type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="image_optimizer" xsi:type="object">Pelaquin\GalleryImageOptimizer\Logger\Handler</item>
+            </argument>
+            <argument name="processors" xsi:type="array">
+                <item name="image_optimizer_sanitizer" xsi:type="object">Pelaquin\GalleryImageOptimizer\Model\Log\SanitizingProcessor</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Pelaquin\GalleryImageOptimizer\Plugin\OptimizeUploadedImage">
+        <arguments>
+            <argument name="logger" xsi:type="object">Pelaquin\GalleryImageOptimizer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Pelaquin\GalleryImageOptimizer\Model\JobProcessor">
+        <arguments>
+            <argument name="logger" xsi:type="object">Pelaquin\GalleryImageOptimizer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Pelaquin\GalleryImageOptimizer\Cron\ProcessOptimizationJobs">
+        <arguments>
+            <argument name="logger" xsi:type="object">Pelaquin\GalleryImageOptimizer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Pelaquin\GalleryImageOptimizer\Model\MediaEnqueuer">
+        <arguments>
+            <argument name="logger" xsi:type="object">Pelaquin\GalleryImageOptimizer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="bp_gallery_image_optimizer_process"
+                      xsi:type="object">Pelaquin\GalleryImageOptimizer\Console\Command\ProcessJobsCommand</item>
+                <item name="bp_gallery_image_optimizer_enqueue_media"
+                      xsi:type="object">Pelaquin\GalleryImageOptimizer\Console\Command\EnqueueMediaCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>
