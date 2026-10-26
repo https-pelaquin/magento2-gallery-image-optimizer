@@ -12,6 +12,19 @@
     <acl>
         <resources>
             <resource id="Magento_Backend::admin">
+                <resource id="Magento_Backend::system">
+                    <resource id="Magento_Backend::tools">
+                        <resource id="Pelaquin_GalleryImageOptimizer::jobs"
+                                  title="Image Optimizer Queue"
+                                  translate="title"
+                                  sortOrder="90">
+                            <resource id="Pelaquin_GalleryImageOptimizer::jobs_run"
+                                      title="Run Jobs"
+                                      translate="title"
+                                      sortOrder="10"/>
+                        </resource>
+                    </resource>
+                </resource>
                 <resource id="Magento_Backend::stores">
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">

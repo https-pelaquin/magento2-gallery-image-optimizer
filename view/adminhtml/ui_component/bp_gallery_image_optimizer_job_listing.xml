@@ -1,0 +1,163 @@
+<?xml version="1.0"?>
+<!--
+/**
+ *  Copyright © Bruno Pelaquin. All rights reserved.
+ *
+ *  https://github.com/https-pelaquin
+ *  https://www.linkedin.com/in/bruno-pelaquin/
+ */
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">bp_gallery_image_optimizer_job_listing.bp_gallery_image_optimizer_job_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <spinner>bp_gallery_image_optimizer_job_columns</spinner>
+        <deps>
+            <dep>bp_gallery_image_optimizer_job_listing.bp_gallery_image_optimizer_job_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="bp_gallery_image_optimizer_job_listing_data_source"
+                component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">job_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>Pelaquin_GalleryImageOptimizer::jobs</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="bp_gallery_image_optimizer_job_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>job_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <massaction name="listing_massaction"
+                    class="Pelaquin\GalleryImageOptimizer\Ui\Component\MassAction">
+            <action name="run">
+                <settings>
+                    <confirm>
+                        <message translate="true">Selected jobs will be processed on the next cron run. Continue?</message>
+                        <title translate="true">Run jobs now</title>
+                    </confirm>
+                    <url path="image_optimizer/job/massRun"/>
+                    <type>run</type>
+                    <label translate="true">Run now</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="bp_gallery_image_optimizer_job_columns">
+        <selectionsColumn name="ids" sortOrder="0">
+            <settings>
+                <indexField>job_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="job_id" sortOrder="10">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="file_path" sortOrder="20">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">File</label>
+            </settings>
+        </column>
+        <column name="status" component="Magento_Ui/js/grid/columns/select" sortOrder="30">
+            <settings>
+                <options class="Pelaquin\GalleryImageOptimizer\Model\Config\Source\JobStatus"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Status</label>
+            </settings>
+        </column>
+        <column name="provider_code" sortOrder="40">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Provider</label>
+            </settings>
+        </column>
+        <column name="attempts" sortOrder="50">
+            <settings>
+                <label translate="true">Attempts</label>
+            </settings>
+        </column>
+        <column name="next_attempt_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date" sortOrder="60">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Next Attempt</label>
+            </settings>
+        </column>
+        <column name="last_error_category" sortOrder="70">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Error Category</label>
+            </settings>
+        </column>
+        <column name="last_error_message" sortOrder="80">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Error Message</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="resolved_path" sortOrder="90">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Resolved Path</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date" sortOrder="100">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Created At</label>
+            </settings>
+        </column>
+        <column name="updated_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date" sortOrder="110">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Updated At</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="completed_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date" sortOrder="120">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Completed At</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <actionsColumn name="actions"
+                       class="Pelaquin\GalleryImageOptimizer\Ui\Component\Listing\Column\JobActions"
+                       sortOrder="200">
+            <settings>
+                <indexField>job_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

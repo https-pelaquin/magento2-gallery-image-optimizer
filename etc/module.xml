@@ -22,6 +22,7 @@
             <module name="Magento_MediaStorage"/>
             <module name="Magento_RemoteStorage"/>
             <module name="Magento_Store"/>
+            <module name="Magento_Ui"/>
         </sequence>
     </module>
 </config>

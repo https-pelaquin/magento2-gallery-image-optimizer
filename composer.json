@@ -41,6 +41,7 @@
         "magento/module-media-storage": "100.4.*",
         "magento/module-remote-storage": "100.4.*",
         "magento/module-store": "101.1.*",
+        "magento/module-ui": "101.2.*",
         "monolog/monolog": "^3.6",
         "psr/log": "^2 || ^3",
         "symfony/console": "^7.4"

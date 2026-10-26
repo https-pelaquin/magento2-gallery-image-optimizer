@@ -14,4 +14,14 @@
                 type="Pelaquin\GalleryImageOptimizer\Plugin\OptimizeUploadedImage"
                 sortOrder="20"/>
     </type>
+    <type name="Pelaquin\GalleryImageOptimizer\Controller\Adminhtml\Job\Run">
+        <arguments>
+            <argument name="logger" xsi:type="object">Pelaquin\GalleryImageOptimizer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Pelaquin\GalleryImageOptimizer\Controller\Adminhtml\Job\MassRun">
+        <arguments>
+            <argument name="logger" xsi:type="object">Pelaquin\GalleryImageOptimizer\Logger</argument>
+        </arguments>
+    </type>
 </config>

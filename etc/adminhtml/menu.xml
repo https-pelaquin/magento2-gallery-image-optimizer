@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ *  Copyright © Bruno Pelaquin. All rights reserved.
+ *
+ *  https://github.com/https-pelaquin
+ *  https://www.linkedin.com/in/bruno-pelaquin/
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Pelaquin_GalleryImageOptimizer::jobs"
+             title="Image Optimizer Queue"
+             translate="title"
+             module="Pelaquin_GalleryImageOptimizer"
+             sortOrder="90"
+             parent="Magento_Backend::system_tools"
+             action="image_optimizer/job/index"
+             resource="Pelaquin_GalleryImageOptimizer::jobs"/>
+    </menu>
+</config>

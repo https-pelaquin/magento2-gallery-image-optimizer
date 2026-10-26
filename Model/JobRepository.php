@@ -13,6 +13,7 @@ namespace Pelaquin\GalleryImageOptimizer\Model;
 use Pelaquin\GalleryImageOptimizer\Model\Job\Status;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
+use Magento\Framework\DB\Adapter\DuplicateException;
 use Magento\Framework\DB\Sql\Expression;
 use Magento\Framework\Stdlib\DateTime\DateTime;
 use DateTimeImmutable;
@@ -40,7 +41,7 @@ class JobRepository
         string $providerCode
     ): bool {
         // A mídia é global; o primeiro job ativo define a política aplicada ao arquivo físico.
-        $activeKey = hash('sha256', $relativePath . "\0" . $contentHash);
+        $activeKey = $this->getActiveKey($relativePath, $contentHash);
         $now = $this->dateTime->gmtDate();
         $nextAttemptAt = $this->dateTime->gmtDate(
             null,
@@ -71,7 +72,7 @@ class JobRepository
     public function hasScheduledOrOptimized(string $relativePath, string $contentHash): bool
     {
         $connection = $this->getConnection();
-        $activeKey = hash('sha256', $relativePath . "\0" . $contentHash);
+        $activeKey = $this->getActiveKey($relativePath, $contentHash);
         $activeSelect = $connection->select()
             ->from($this->getTableName(), 'job_id')
             ->where('active_key = ?', $activeKey)
@@ -333,6 +334,78 @@ class JobRepository
         ];
     }
 
+    /**
+     * @param int[] $jobIds
+     */
+    public function expedite(array $jobIds): int
+    {
+        if ($jobIds === []) {
+            return 0;
+        }
+
+        // ponytail: IN sem lotes; o teto atual é 5000 jobs ativos. Usar array_chunk se o volume crescer.
+        // NULL vem antes de qualquer data no ORDER BY de claimNext(), colocando o job na frente da fila.
+        return $this->getConnection()->update(
+            $this->getTableName(),
+            [
+                'next_attempt_at' => null,
+                'updated_at' => $this->dateTime->gmtDate()
+            ],
+            [
+                'job_id IN (?)' => $jobIds,
+                'status IN (?)' => [Status::PENDING, Status::RETRY]
+            ]
+        );
+    }
+
+    /**
+     * @param int[] $jobIds
+     */
+    public function reopenFailed(array $jobIds): int
+    {
+        if ($jobIds === []) {
+            return 0;
+        }
+
+        $connection = $this->getConnection();
+        $select = $connection->select()
+            ->from($this->getTableName(), ['job_id', 'file_path', 'content_hash'])
+            ->where('job_id IN (?)', $jobIds)
+            ->where('status = ?', Status::FAILED);
+        $now = $this->dateTime->gmtDate();
+        $reopenedJobs = 0;
+
+        foreach ($connection->fetchAll($select) as $job) {
+            try {
+                $reopenedJobs += $connection->update(
+                    $this->getTableName(),
+                    [
+                        'active_key' => $this->getActiveKey((string)$job['file_path'], (string)$job['content_hash']),
+                        'status' => Status::PENDING,
+                        'attempts' => 0,
+                        'next_attempt_at' => null,
+                        'locked_at' => null,
+                        'lock_token' => null,
+                        'resolved_path' => null,
+                        'optimized_hash' => null,
+                        'last_error_category' => null,
+                        'last_error_message' => null,
+                        'completed_at' => null,
+                        'updated_at' => $now
+                    ],
+                    [
+                        'job_id = ?' => (int)$job['job_id'],
+                        'status = ?' => Status::FAILED
+                    ]
+                );
+            } catch (DuplicateException) {
+                // Outro job ativo já cobre o mesmo arquivo e conteúdo.
+            }
+        }
+
+        return $reopenedJobs;
+    }
+
     public function purgeFinished(int $retentionDays): int
     {
         $before = $this->dateTime->gmtDate(
@@ -436,6 +509,11 @@ class JobRepository
             ->modify('first day of next month')
             ->setTime(0, 5)
             ->format('Y-m-d H:i:s');
+    }
+
+    private function getActiveKey(string $relativePath, string $contentHash): string
+    {
+        return hash('sha256', $relativePath . "\0" . $contentHash);
     }
 
     private function getConnection(): AdapterInterface

@@ -200,6 +200,31 @@ Transient provider and synchronization failures use up to three attempts, with r
 
 Completed rows are intentionally preserved as an optimization registry. When the file contents change, the new SHA-256 hash allows a new job to be created.
 
+## Admin queue grid
+
+**System > Tools > Image Optimizer Queue** lists every job in `bp_gallery_image_optimizer_job`,
+with filters, sorting and paging.
+
+"Run now" (per row or as a mass action, including "Select All" with the current filters) never
+processes images inside the Admin request. It only changes the queue, and the next cron run
+processes the jobs:
+
+| Current status | Effect |
+| --- | --- |
+| `pending`, `retry` | Moved to the front of the queue (`next_attempt_at` is cleared). |
+| `failed` | Reopened as `pending` with attempts reset. Skipped if another active job already covers the same file and content. |
+| `processing`, `prepared`, `sync_pending`, `completed`, `discarded` | Skipped. |
+
+The actions are refused while the module is disabled, because disabled processing discards jobs.
+
+ACL resources:
+
+- `Pelaquin_GalleryImageOptimizer::jobs` — view the grid.
+- `Pelaquin_GalleryImageOptimizer::jobs_run` — run jobs.
+
+The grid depends on the Magento cron (see **Magento cron**). Without cron, run
+`bin/magento image-optimizer:jobs:process` manually.
+
 ## Tinify quota handling
 
 Tinify returns the current monthly compression count after a successful request. The module exposes two modes:

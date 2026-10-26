@@ -67,4 +67,19 @@
             </argument>
         </arguments>
     </type>
+    <virtualType name="Pelaquin\GalleryImageOptimizer\Model\ResourceModel\Job\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">bp_gallery_image_optimizer_job</argument>
+            <argument name="resourceModel" xsi:type="string">Pelaquin\GalleryImageOptimizer\Model\ResourceModel\Job</argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="bp_gallery_image_optimizer_job_listing_data_source"
+                      xsi:type="string">Pelaquin\GalleryImageOptimizer\Model\ResourceModel\Job\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
 </config>
